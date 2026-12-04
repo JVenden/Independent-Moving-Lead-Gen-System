@@ -13,6 +13,7 @@ Customer fills 3-step form ──▶ POST /api/leads
                                  2. Price it   (src/lib/pricing.ts)
                                  3. Save it    (Supabase — never lose a lead)
                                  4. Alert      (Telegram and/or email-to-SMS)
+                                    + optional Grok notes & suggested reply
                                ◀── returns quote → shown to customer
 ```
 
@@ -23,6 +24,7 @@ Customer fills 3-step form ──▶ POST /api/leads
 - **Backend / API:** Next.js serverless API route
 - **Storage:** Supabase (free tier), via its REST API — no SDK needed
 - **Notifications:** Telegram bot (free, recommended) and/or email-to-SMS via Resend (backup)
+- **AI assist (optional):** xAI Grok via the Responses API, plain `fetch`
 
 ## Project layout
 
@@ -33,6 +35,7 @@ Customer fills 3-step form ──▶ POST /api/leads
 | `src/lib/zips.ts` | ZIP → coordinates for the service area (used for distance pricing) |
 | `src/lib/db.ts` | Saves leads to Supabase |
 | `src/lib/notify.ts` | Sends the lead alert to dispatch |
+| `src/lib/grok.ts` | Optional Grok notes + suggested customer reply added to the Telegram alert |
 | `src/app/api/leads/route.ts` | Validate → price → save → alert |
 | `src/components/lead-form/*` | The 3-step wizard |
 | `src/lib/business.ts` | Business name/address/phone (NAP), review link, hours: **one place for all of it** |
@@ -52,6 +55,11 @@ Customer fills 3-step form ──▶ POST /api/leads
      a message, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` to find your `chat.id`.
    - **Email-to-SMS (optional):** needs a domain verified in Resend. Note AT&T shut its
      gateway down in 2025 and others are unreliable — use as a backup only.
+   - **Grok notes (optional):** set `XAI_API_KEY` (from console.x.ai). Each Telegram alert then
+     ends with a one-line job summary, up to 3 things to confirm, and a drafted reply
+     (a call script if the customer didn't opt in to texts). Nothing is sent to the customer
+     automatically. Only job details and the first name go to xAI. If the key is missing, the
+     call errors, or it takes over 7s, the alert goes out without the notes.
 3. `npm run dev` → http://localhost:3000
 
 Without Supabase/alert settings, dev mode still works: leads are printed to the terminal.
