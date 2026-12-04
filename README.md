@@ -74,6 +74,32 @@ In production, a missing Supabase config makes the API return an error rather th
 `netlify.toml` turns on **demo mode** (quotes work, nothing is saved or sent). To go live,
 delete the `NEXT_PUBLIC_DEMO_MODE` line and add the Supabase and Telegram variables in Netlify.
 
+## Code reviews by Grok (for developers)
+
+`.claude/settings.json` sets up the [Grok Build plugin for Claude Code](https://github.com/xai-org/grok-build-plugin-cc),
+so Claude Code can hand code reviews on this repo to Grok. It only affects people working on the
+code; the website doesn't use it.
+
+One-time setup on your computer:
+
+1. Install the Grok Build CLI: `curl -fsSL https://x.ai/cli/install.sh | bash`
+   (Windows: `irm https://x.ai/cli/install.ps1 | iex`), then run `grok` once to sign in.
+2. Open this folder in Claude Code and accept the prompt to install the `grok-build` plugin
+   (or run `/plugin install grok-build@xai-grok-build`), then `/reload-plugins`.
+3. Run `/grok-build:check`. It should say the CLI and sign-in are ready.
+
+Then, in Claude Code:
+
+| Command | What it does |
+|---|---|
+| `/grok-build:review --wait` | Grok reviews your uncommitted changes (read-only) |
+| `/grok-build:review --base main` | Grok reviews everything on your branch vs `main` |
+| `/grok-build:critique --wait` | Tougher design/risk critique of the same changes |
+| `/grok-build:runs`, `/grok-build:show`, `/grok-build:stop` | Check, read or stop background reviews |
+
+Reviews run Grok in read-only mode, so it can't change files. The plugin also has
+`/grok-build:delegate`, which *can* edit files. Use that only on purpose.
+
 ## Before launch
 
 - [ ] Replace the placeholder prices in `src/lib/pricing.ts` with the owner's real rates
