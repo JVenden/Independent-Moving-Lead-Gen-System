@@ -1,5 +1,6 @@
 import type { LeadFormValues } from "./schema";
 import type { Quote } from "./pricing";
+import { formatInsight, getLeadInsight } from "./grok";
 
 const LABELS: Record<string, string> = {
   labor_only: "Labor only",
@@ -81,8 +82,12 @@ async function sendEmailToSms(text: string) {
  * Throws only if no channel delivered it.
  */
 export async function notifyDispatch(lead: LeadFormValues, quote: Quote) {
+  // Optional Grok notes + suggested reply. Null (no key, error, timeout) = plain alert.
+  const insight = await getLeadInsight(lead, quote);
   const text = formatLeadMessage(lead, quote);
-  const results = await Promise.allSettled([sendTelegram(text), sendEmailToSms(text)]);
+  const telegramText = insight ? `${text}\n${formatInsight(insight)}` : text;
+  // SMS gateways truncate long messages, so the AI notes go to Telegram only.
+  const results = await Promise.allSettled([sendTelegram(telegramText), sendEmailToSms(text)]);
 
   const delivered = results.some((r) => r.status === "fulfilled" && r.value === true);
   const errors = results.filter((r): r is PromiseRejectedResult => r.status === "rejected");

@@ -13,6 +13,7 @@ Customer fills 3-step form ──▶ POST /api/leads
                                  2. Price it   (src/lib/pricing.ts)
                                  3. Save it    (Supabase — never lose a lead)
                                  4. Alert      (Telegram and/or email-to-SMS)
+                                    + optional Grok notes & suggested reply
                                ◀── returns quote → shown to customer
 ```
 
@@ -23,6 +24,7 @@ Customer fills 3-step form ──▶ POST /api/leads
 - **Backend / API:** Next.js serverless API route
 - **Storage:** Supabase (free tier), via its REST API — no SDK needed
 - **Notifications:** Telegram bot (free, recommended) and/or email-to-SMS via Resend (backup)
+- **AI assist (optional):** xAI Grok via the Responses API, plain `fetch`
 
 ## Project layout
 
@@ -33,6 +35,7 @@ Customer fills 3-step form ──▶ POST /api/leads
 | `src/lib/zips.ts` | ZIP → coordinates for the service area (used for distance pricing) |
 | `src/lib/db.ts` | Saves leads to Supabase |
 | `src/lib/notify.ts` | Sends the lead alert to dispatch |
+| `src/lib/grok.ts` | Optional Grok notes + suggested customer reply added to the Telegram alert |
 | `src/app/api/leads/route.ts` | Validate → price → save → alert |
 | `src/components/lead-form/*` | The 3-step wizard |
 | `src/lib/business.ts` | Business name/address/phone (NAP), review link, hours: **one place for all of it** |
@@ -52,6 +55,11 @@ Customer fills 3-step form ──▶ POST /api/leads
      a message, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` to find your `chat.id`.
    - **Email-to-SMS (optional):** needs a domain verified in Resend. Note AT&T shut its
      gateway down in 2025 and others are unreliable — use as a backup only.
+   - **Grok notes (optional):** set `XAI_API_KEY` (from console.x.ai). Each Telegram alert then
+     ends with a one-line job summary, up to 3 things to confirm, and a drafted reply
+     (a call script if the customer didn't opt in to texts). Nothing is sent to the customer
+     automatically. Only job details and the first name go to xAI. If the key is missing, the
+     call errors, or it takes over 7s, the alert goes out without the notes.
 3. `npm run dev` → http://localhost:3000
 
 Without Supabase/alert settings, dev mode still works: leads are printed to the terminal.
@@ -65,6 +73,32 @@ In production, a missing Supabase config makes the API return an error rather th
 
 `netlify.toml` turns on **demo mode** (quotes work, nothing is saved or sent). To go live,
 delete the `NEXT_PUBLIC_DEMO_MODE` line and add the Supabase and Telegram variables in Netlify.
+
+## Code reviews by Grok (for developers)
+
+`.claude/settings.json` sets up the [Grok Build plugin for Claude Code](https://github.com/xai-org/grok-build-plugin-cc),
+so Claude Code can hand code reviews on this repo to Grok. It only affects people working on the
+code; the website doesn't use it.
+
+One-time setup on your computer:
+
+1. Install the Grok Build CLI: `curl -fsSL https://x.ai/cli/install.sh | bash`
+   (Windows: `irm https://x.ai/cli/install.ps1 | iex`), then run `grok` once to sign in.
+2. Open this folder in Claude Code and accept the prompt to install the `grok-build` plugin
+   (or run `/plugin install grok-build@xai-grok-build`), then `/reload-plugins`.
+3. Run `/grok-build:check`. It should say the CLI and sign-in are ready.
+
+Then, in Claude Code:
+
+| Command | What it does |
+|---|---|
+| `/grok-build:review --wait` | Grok reviews your uncommitted changes (read-only) |
+| `/grok-build:review --base main` | Grok reviews everything on your branch vs `main` |
+| `/grok-build:critique --wait` | Tougher design/risk critique of the same changes |
+| `/grok-build:runs`, `/grok-build:show`, `/grok-build:stop` | Check, read or stop background reviews |
+
+Reviews run Grok in read-only mode, so it can't change files. The plugin also has
+`/grok-build:delegate`, which *can* edit files. Use that only on purpose.
 
 ## Before launch
 
