@@ -23,7 +23,9 @@ export async function saveLead(lead: LeadFormValues, quote: Quote): Promise<{ id
     headers: {
       "Content-Type": "application/json",
       apikey: key,
-      Authorization: `Bearer ${key}`,
+      // Legacy service_role keys are JWTs and also go in Authorization.
+      // New secret keys (sb_secret_...) are not JWTs: apikey alone is enough.
+      ...(key.startsWith("eyJ") ? { Authorization: `Bearer ${key}` } : {}),
       Prefer: "return=representation",
     },
     body: JSON.stringify({

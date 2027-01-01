@@ -71,8 +71,9 @@ In production, a missing Supabase config makes the API return an error rather th
 2. Pick this repo. Netlify reads `netlify.toml`, so the build settings fill in themselves.
 3. Click **Deploy**. You get a link like `https://your-site.netlify.app`.
 
-`netlify.toml` turns on **demo mode** (quotes work, nothing is saved or sent). To go live,
-delete the `NEXT_PUBLIC_DEMO_MODE` line and add the Supabase and Telegram variables in Netlify.
+The site runs live: add the Supabase and Telegram variables (and optionally `XAI_API_KEY`) in
+Netlify under Project configuration → Environment variables. For a no-accounts demo (quotes work,
+nothing is saved or sent), set `NEXT_PUBLIC_DEMO_MODE = "true"` in `netlify.toml`.
 
 ## Code reviews by Grok (for developers)
 
