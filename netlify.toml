@@ -5,10 +5,11 @@
 
 [build.environment]
   NODE_VERSION = "20"
-  # Demo mode: quotes work, but nothing is saved or sent and a "Demo" banner shows.
-  # To go live: delete the next line, then add the Supabase + Telegram variables
-  # from .env.example under Site configuration → Environment variables.
-  NEXT_PUBLIC_DEMO_MODE = "true"
+  # Live mode: leads are saved to Supabase and sent to Telegram. The Supabase,
+  # Telegram and (optional) XAI_API_KEY values live in Netlify under
+  # Project configuration → Environment variables, never in this file.
+  # To switch back to demo mode (quotes work, nothing saved or sent), add:
+  # NEXT_PUBLIC_DEMO_MODE = "true"
 
 # Netlify's Next.js adapter: serves pages and runs the /api/leads function.
 # Without it, Netlify uploads the build folder as plain files and every page 404s.
